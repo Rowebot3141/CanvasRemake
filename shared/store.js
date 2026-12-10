@@ -23,6 +23,7 @@
      planner          { minutes, done: { [stepKey]: true }, breaks: { date, list: [ { id, afterKey, minutes } ] } }
      dailyClasses     [ { id, name, period, start, end, teacher, room, color } ]  every-day classes the student added
      testRuns         [ { task, seconds, clicks, finishedAt, completed } ]
+     practiceLogs     { [assignmentId]: [ { id, date, minutes, text } ] }
    ===================================================================== */
 (function () {
   'use strict';
@@ -72,6 +73,14 @@
       planner: { minutes: 90, includeTodos: true, done: {}, breaks: { date: null, list: [] } },
       dailyClasses: [],
       testRuns: [],
+      // Band demo: three blank weekly entries to fill in (rowe/practice-log.js)
+      practiceLogs: {
+        'band-3': [
+          { id: 'log-3', date: '2026-12-13', minutes: null, text: '' },
+          { id: 'log-2', date: '2026-12-06', minutes: null, text: '' },
+          { id: 'log-1', date: '2026-11-29', minutes: null, text: '' },
+        ],
+      },
     };
   }
 

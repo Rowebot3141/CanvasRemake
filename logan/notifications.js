@@ -261,6 +261,21 @@
   }
 
   /* ---------- Settings > Notifications ---------- */
+  /* Reminder slider: every hour from 1 hour to 1 day, then 6-hour steps to 2 days */
+  const LEAD_STEPS = [];
+  for (let h = 1; h <= 24; h++) LEAD_STEPS.push(h);
+  for (let h = 30; h <= 48; h += 6) LEAD_STEPS.push(h);
+  function leadIndex(hours) {
+    let best = 0;
+    LEAD_STEPS.forEach((h, i) => {
+      if (Math.abs(h - hours) < Math.abs(LEAD_STEPS[best] - hours)) best = i;
+    });
+    return best;
+  }
+  function leadLabel(hours) {
+    return U.fmtSpan(hours * 3600000) + ' before';
+  }
+
   function renderSettings(el) {
     const p = prefs();
     const toggle = (key, label, help) =>
@@ -273,9 +288,8 @@
       toggle('grades', 'Grades and feedback') +
       toggle('announcements', 'Announcements') +
       toggle('reminders', 'To-do reminders') +
-      '<div class="setting-row"><div><strong>Remind me before work is due</strong></div><select class="select select-auto" data-lead>' +
-      [[1, '1 hour before'], [24, '1 day before'], [48, '2 days before']].map(([h, l]) => '<option value="' + h + '"' + (p.leadHours === h ? ' selected' : '') + '>' + l + '</option>').join('') +
-      '</select></div>' +
+      '<div class="setting-row lead-row"><div><strong>Remind me before work is due</strong><p class="muted small" data-lead-label>' + esc(leadLabel(p.leadHours)) + '</p></div>' +
+      '<input type="range" class="lead-slider" min="0" max="' + (LEAD_STEPS.length - 1) + '" step="1" value="' + leadIndex(p.leadHours) + '" data-lead aria-label="Remind me before work is due" aria-valuetext="' + esc(leadLabel(p.leadHours)) + '"></div>' +
       toggle('popups', 'Pop-up reminder when I open the site', 'Lists what’s due today.') +
       toggle('quietOn', 'Quiet hours', 'No pop-ups during these hours.') +
       '<div class="setting-row quiet-times' + (p.quietOn ? '' : ' is-off') + '"><div><strong>Quiet from</strong></div><div class="row"><input class="input select-auto" type="time" data-quiet="quietStart" value="' + p.quietStart + '" aria-label="Quiet hours start"><span class="muted">to</span><input class="input select-auto" type="time" data-quiet="quietEnd" value="' + p.quietEnd + '" aria-label="Quiet hours end"></div></div>' +
@@ -298,7 +312,14 @@
         if (box.dataset.pref === 'quietOn') el.querySelector('.quiet-times').classList.toggle('is-off', !box.checked);
       })
     );
-    el.querySelector('[data-lead]').addEventListener('change', (e) => set({ leadHours: Number(e.target.value) }));
+    const lead = el.querySelector('[data-lead]');
+    const leadText = el.querySelector('[data-lead-label]');
+    lead.addEventListener('input', () => {
+      const label = leadLabel(LEAD_STEPS[lead.value]);
+      leadText.textContent = label;
+      lead.setAttribute('aria-valuetext', label);
+    });
+    lead.addEventListener('change', () => set({ leadHours: LEAD_STEPS[lead.value] }));
     el.querySelectorAll('[data-quiet]').forEach((input) => input.addEventListener('change', () => set({ [input.dataset.quiet]: input.value })));
     const ask = el.querySelector('[data-ask-permission]');
     if (ask)

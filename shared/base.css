@@ -528,6 +528,12 @@ textarea {
 .setting-row p {
   margin: 2px 0 0;
 }
+/* Slider inside a settings row (e.g. reminder timing) */
+.setting-row input[type='range'] {
+  flex: 0 1 260px;
+  min-width: 160px;
+  accent-color: var(--accent);
+}
 .settings-layout {
   display: grid;
   grid-template-columns: 180px 1fr;

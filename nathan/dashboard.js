@@ -106,7 +106,7 @@
             '<span class="due-course"><span class="dot"></span>' + esc(c.short) + '</span>' +
             '<span class="due-title">' + esc(a.title) + '</span>' +
             '<span class="due-when">' + esc(U.fmtDue(due)) + '</span>' +
-            '<span class="due-foot"><span class="countdown ' + urgency + '">' + icon('clock', 14) + esc(U.relative(due)) + '</span>' +
+            '<span class="due-foot"><span class="countdown ' + urgency + '">' + icon('clock', 14) + esc(U.fmtDueIn(due)) + '</span>' +
             (canSubmit ? U.statusBadge(a) : '<span class="badge st-open">In class</span>') +
             '</span></a>'
           );
