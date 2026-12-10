@@ -33,7 +33,7 @@
   /* ---------- Sidebar ---------- */
   function renderSidebar() {
     const student = App.data.student;
-    const initials = student.name.split(' ').map((p) => p[0]).join('');
+    const profile = App.profile.get();
     const el = document.getElementById('sidebar');
     el.innerHTML =
       '<div class="sidebar-inner">' +
@@ -53,7 +53,7 @@
       '</nav>' +
       '<div class="sidebar-bottom">' +
       '<a class="side-link" data-nav="settings" href="#/settings">' + icon('gear') + '<span>Settings</span></a>' +
-      '<div class="student-card"><span class="avatar">' + esc(initials) + '</span><span><strong>' + esc(student.name) + '</strong><small>Grade ' + student.grade + ' · demo student</small></span></div>' +
+      '<a class="student-card" href="#/settings/profile" title="Edit your profile">' + App.profile.avatarHTML() + '<span class="truncate"><strong>' + esc(profile.name) + '</strong><small>Grade ' + student.grade + ' · demo student</small></span></a>' +
       '</div></div>';
     el.querySelector('[data-close-drawer]').addEventListener('click', closeDrawer);
     setActive(lastRoute);
@@ -158,6 +158,7 @@
     closeDrawer();
   });
   App.on('theme', renderSidebar); // course colors may have changed
+  App.on('profile', renderSidebar); // name or picture changed
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) closeDrawer();
   });

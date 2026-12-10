@@ -4,6 +4,8 @@
    The Settings page is shared: each person adds their own section with
      App.addSettingsSection({ id, title, order, render(el) })
    Current sections:
+     Profile          (shared · shared/profile.js)
+     Grades           (Nathan · nathan/dashboard.js)
      Appearance       (Rowe   · rowe/themes.js)
      Notifications    (Logan  · logan/notifications.js)
      Usability test   (Nathan · nathan/test-mode.js)
