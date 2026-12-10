@@ -445,6 +445,59 @@
   border-top: none;
 }
 
+/* ---------- GPA (under My courses) ---------- */
+.gpa-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.gpa-label {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.gpa-value {
+  font-size: 1.5rem;
+}
+
+/* ---------- Empty core pages ---------- */
+.nothing-here {
+  text-align: center;
+  padding: var(--space-6) var(--space-4);
+}
+
+/* ---------- What-if grades ---------- */
+.grade-big.is-whatif {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.grade-big .btn {
+  margin-top: var(--space-2);
+}
+.whatif-hint {
+  margin-top: 0;
+}
+.score-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.whatif-input.input {
+  width: 4.5em;
+  min-height: 34px;
+  padding: 4px 8px;
+  text-align: right;
+}
+.whatif-input.is-invalid {
+  border-color: var(--danger);
+}
+tr.is-whatif td {
+  background: var(--accent-soft);
+}
+
 /* ---------- Phones ---------- */
 @media (max-width: 767px) {
   .dash-header h1 {
@@ -469,6 +522,22 @@
   .course-home,
   .grades-top {
     grid-template-columns: 1fr;
+  }
+  /* Keep the score box on screen: drop the Due column on phones */
+  .grades-table th:nth-child(2),
+  .grades-table td:nth-child(2) {
+    display: none;
+  }
+  .grades-table .badge {
+    white-space: normal;
+  }
+  .grades-table th,
+  .grades-table td {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .whatif-input.input {
+    width: 3.6em;
   }
   .course-banner {
     padding: var(--space-4);

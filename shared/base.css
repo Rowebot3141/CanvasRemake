@@ -727,3 +727,32 @@ textarea {
     max-width: none;
   }
 }
+
+/* ---------- Settings > Profile (shared/profile.js) ---------- */
+.profile-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.profile-picture {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.profile-picture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.profile-picture-actions p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.profile-name p {
+  margin: 2px 0 var(--space-2);
+}
+.profile-name .row {
+  gap: var(--space-2);
+  max-width: 420px;
+}

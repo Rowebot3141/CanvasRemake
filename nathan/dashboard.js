@@ -52,7 +52,7 @@
     return (
       '<div class="dash-header">' +
       '<div><p class="muted dash-date">' + esc(U.fmtDate(today, true)) + '</p>' +
-      '<h1>' + greeting() + ', ' + esc(App.data.student.firstName) + '</h1>' +
+      '<h1>' + greeting() + ', ' + esc(App.profile.get().firstName) + '</h1>' +
       '<p class="dash-class">' + classStatus() + '</p></div>' +
       '<div class="dash-day ' + (day.type ? 'day-' + day.type : 'day-off') + '"><span class="dash-day-letter">' + (day.type || '—') + '</span><span>' + esc(day.type ? 'day' : day.label) + '</span></div>' +
       '</div>'
@@ -116,6 +116,43 @@
     );
   }
 
+  /* ---------- GPA ----------
+     Unweighted, standard 4.0 scale (the one Davis School District uses).
+     Off by default; students turn it on in Settings > Grades. It only
+     shows once every class has a grade. */
+  const GPA_POINTS = { A: 4.0, 'A-': 3.7, 'B+': 3.3, B: 3.0, 'B-': 2.7, 'C+': 2.3, C: 2.0, 'C-': 1.7, 'D+': 1.3, D: 1.0, 'D-': 0.7, F: 0 };
+
+  function gpa() {
+    const grades = App.data.courses.map((c) => App.db.courseGrade(c.id));
+    if (grades.some((g) => g.percent == null)) return null;
+    return grades.reduce((sum, g) => sum + GPA_POINTS[g.letter], 0) / grades.length;
+  }
+
+  function gpaHTML() {
+    if (!App.store.get('settings').showGpa) return '';
+    const value = gpa();
+    if (value == null) return '';
+    return '<div class="gpa-row"><span class="gpa-label">GPA</span><strong class="gpa-value">' + value.toFixed(2) + '</strong><span class="muted small">Unweighted · 4.0 scale · from current grades</span></div>';
+  }
+
+  App.addSettingsSection({
+    id: 'grades',
+    title: 'Grades',
+    order: 25,
+    render(el) {
+      const on = App.store.get('settings').showGpa;
+      el.innerHTML =
+        '<div class="setting-row"><div><strong>Show my GPA</strong><p class="muted small">Shows your unweighted GPA (4.0 scale) under your classes on the dashboard, once every class has a grade.</p></div>' +
+        '<label class="toggle"><input type="checkbox" data-gpa ' + (on ? 'checked' : '') + '><span></span><span class="sr-only">Show my GPA</span></label></div>';
+      el.querySelector('[data-gpa]').addEventListener('change', (e) => {
+        App.store.update('settings', (s) => {
+          s.showGpa = e.target.checked;
+        });
+        App.toast(e.target.checked ? 'GPA will show on your dashboard.' : 'GPA hidden.', { type: 'success' });
+      });
+    },
+  });
+
   /* ---------- Built-in widgets ---------- */
   App.addDashboardWidget({
     id: 'courses',
@@ -143,7 +180,8 @@
             );
           })
           .join('') +
-        '</div>';
+        '</div>' +
+        gpaHTML();
     },
   });
 
@@ -310,6 +348,10 @@
       });
   }
   ['todos', 'submission', 'feedback:seen', 'planner'].forEach((ev) => App.on(ev, () => refreshWidgets(ev)));
+  App.on('profile', () => {
+    const cur = App.router.current();
+    if (cur && cur.route.nav === 'dashboard') App.router.refresh();
+  });
   App.on('theme', () => {
     const cur = App.router.current();
     if (cur && cur.route.nav === 'dashboard') App.router.refresh();
