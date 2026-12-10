@@ -550,8 +550,10 @@
     },
 
     /* Weighted course grade from graded work. Missing work counts as 0.
-       Returns { percent, letter, categories: [{ name, weight, percent }] } */
-    courseGrade(courseId) {
+       Returns { percent, letter, categories: [{ name, weight, percent }] }
+       whatIf (optional) = { [assignmentId]: number | 'EX' } for theoretical
+       grades: a number replaces the score, 'EX' leaves the assignment out. */
+    courseGrade(courseId, whatIf) {
       const course = App.db.course(courseId);
       const cats = course.categories.map((cat) => {
         let earned = 0;
@@ -560,7 +562,12 @@
           .filter((a) => a.category === cat.name)
           .forEach((a) => {
             const st = App.utils.statusOf(a);
-            if (st === 'graded') {
+            const w = whatIf ? whatIf[a.id] : undefined;
+            if (w === 'EX') return;
+            if (typeof w === 'number') {
+              earned += w;
+              possible += a.points;
+            } else if (st === 'graded') {
               earned += a.given.score;
               possible += a.points;
             } else if (st === 'missing') {

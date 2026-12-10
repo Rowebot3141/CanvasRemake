@@ -16,7 +16,8 @@
      submissions      { [assignmentId]: { type, text, files, url, submittedAt, late, attempt } }
      drafts           { [assignmentId]: { text, files, url, savedAt } }
      todos            [ { id, title, date, course, minutes, done } ]
-     settings         theme, colors, notifications, dashboard layout ...
+     settings         theme, colors, notifications, dashboard layout, showGpa ...
+     profile          { name, picture }  (empty name = the demo student's name)
      readNotifications [ notificationId ]
      seenFeedback     [ assignmentId ]
      planner          { minutes, done: { [stepKey]: true }, breaks: { date, list: [ { id, afterKey, minutes } ] } }
@@ -48,6 +49,7 @@
         largeText: false,
         reducedMotion: false,
         splitPercent: 50,
+        showGpa: false,
         calendarView: null,
         calendarHidden: [],
         dashboard: { order: [], hidden: [] },
@@ -64,6 +66,7 @@
           quietEnd: '07:00',
         },
       },
+      profile: { name: '', picture: null },
       readNotifications: [],
       seenFeedback: [],
       planner: { minutes: 90, includeTodos: true, done: {}, breaks: { date: null, list: [] } },
