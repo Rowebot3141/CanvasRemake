@@ -143,6 +143,7 @@
             );
           })
           .join('') +
+        '<button class="course-card course-card-add" data-add-daily>' + icon('plus', 20) + '<span>Add an every-day class</span><span class="muted small">Like Period 0 jazz band</span></button>' +
         '</div>';
     },
   });

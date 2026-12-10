@@ -19,7 +19,8 @@
      settings         theme, colors, notifications, dashboard layout ...
      readNotifications [ notificationId ]
      seenFeedback     [ assignmentId ]
-     planner          { minutes, done: { [stepKey]: true } }
+     planner          { minutes, done: { [stepKey]: true }, breaks: { date, list: [ { id, afterKey, minutes } ] } }
+     dailyClasses     [ { id, name, period, start, end, teacher, room, color } ]  every-day classes the student added
      testRuns         [ { task, seconds, clicks, finishedAt, completed } ]
    ===================================================================== */
 (function () {
@@ -65,7 +66,8 @@
       },
       readNotifications: [],
       seenFeedback: [],
-      planner: { minutes: 90, includeTodos: true, done: {} },
+      planner: { minutes: 90, includeTodos: true, done: {}, breaks: { date: null, list: [] } },
+      dailyClasses: [],
       testRuns: [],
     };
   }

@@ -173,3 +173,76 @@
     flex-wrap: wrap;
   }
 }
+
+/* ---------- Break blocks ---------- */
+.break-source {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+.break-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 6px 10px;
+  border: 1.5px dashed var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  cursor: grab;
+}
+.break-chip:active {
+  cursor: grabbing;
+}
+.plan-break {
+  --c: var(--accent);
+  border-style: dashed;
+  border-left-style: solid;
+  background: var(--surface-2);
+  cursor: grab;
+}
+.plan-grip {
+  color: var(--text-faint);
+  padding-top: 2px;
+}
+.break-length {
+  display: block;
+}
+.break-length input[type='range'] {
+  width: min(320px, 100%);
+  margin: var(--space-2) 0 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.plan-break-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.plan-list {
+  position: relative;
+}
+.plan-item.drop-before {
+  box-shadow: 0 -3px 0 0 var(--accent);
+}
+.plan-item.drop-after {
+  box-shadow: 0 3px 0 0 var(--accent);
+}
+
+/* ---------- Every-day classes (fixed blocks) ---------- */
+.plan-fixed {
+  background: var(--surface-2);
+}
+.plan-fixed-icon {
+  color: var(--text-faint);
+  padding-top: 2px;
+}
+.plan-time small {
+  display: block;
+  font-weight: 600;
+  color: var(--text-muted);
+}
