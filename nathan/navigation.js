@@ -42,7 +42,7 @@
       '<nav class="side-nav">' +
       MAIN_LINKS.map((l) => '<a class="side-link" data-nav="' + l.id + '" href="' + l.href + '">' + icon(l.icon) + '<span>' + l.label + '</span></a>').join('') +
       '</nav>' +
-      '<div class="side-heading">Courses</div>' +
+      '<div class="side-heading-row"><div class="side-heading">Courses</div><button class="btn-icon" data-add-daily title="Add an every-day class" aria-label="Add an every-day class">' + icon('plus', 16) + '</button></div>' +
       '<nav class="side-nav side-courses">' +
       App.data.courses
         .map(

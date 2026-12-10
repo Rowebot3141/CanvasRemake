@@ -1,0 +1,100 @@
+/* =====================================================================
+   nathan/daily-classes.css  ·  OWNER: Nathan
+   The "Every-day classes" dialog and its buttons.
+   ===================================================================== */
+
+.daily-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgba(10, 14, 22, 0.45);
+}
+.daily-dialog {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow-y: auto;
+}
+.daily-dialog h2 {
+  margin: 0;
+}
+.daily-list {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.daily-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+.daily-list li + li {
+  border-top: 1px solid var(--border);
+}
+.daily-list-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.daily-form {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.daily-form .daily-name {
+  grid-column: 1 / -1;
+}
+.daily-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* "+" next to the Courses heading in the sidebar */
+.side-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--space-5) var(--space-1) var(--space-2) var(--space-3);
+}
+.side-heading-row .side-heading {
+  margin: 0;
+}
+.side-heading-row .btn-icon {
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  color: var(--text-faint);
+}
+
+/* Dashboard: dashed card at the end of "My courses" */
+.course-card.course-card-add {
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 120px;
+  border: 1.5px dashed var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.course-card.course-card-add:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (max-width: 560px) {
+  .daily-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}

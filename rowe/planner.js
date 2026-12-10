@@ -8,6 +8,9 @@
    - Big projects are split into steps: one step per night
    - In-class tests become "study for" sessions
    - Personal to-dos (Logan's App.todos) can be included
+   - The student can drag in break blocks (10 min to start, with a
+     slider up to the length of the top task)
+   - Every-day classes (nathan/daily-classes.js) show as fixed blocks
    Real AI can replace the rules later through rowe/planner-ai.js.
 
    Public:  App.planner.buildPlan(minutes, includeTodos)
@@ -158,29 +161,256 @@
     return d;
   }
 
+  /* ---------- Break blocks (saved for today only) ---------- */
+  function todaysBreaks() {
+    const b = prefs().breaks;
+    return b && b.date === todayKey() ? b.list.slice() : [];
+  }
+  function saveBreaks(list) {
+    App.store.update('planner', (p) => {
+      p.breaks = { date: todayKey(), list };
+    });
+    App.emit('planner');
+  }
+  /* The longest a break can be: the length of the top task in the plan */
+  function maxBreak(plan) {
+    return Math.max(5, plan.items.length ? plan.items[0].minutes : 10);
+  }
+  function addBreak(afterKey) {
+    const list = todaysBreaks();
+    list.push({ id: 'b' + Date.now().toString(36), afterKey, minutes: 10 });
+    saveBreaks(list);
+  }
+  function moveBreak(id, afterKey) {
+    const list = todaysBreaks();
+    const i = list.findIndex((b) => b.id === id);
+    if (i === -1) return;
+    const [b] = list.splice(i, 1);
+    b.afterKey = afterKey;
+    list.push(b);
+    saveBreaks(list);
+  }
+
+  /* Plan items with breaks slotted in where the student dropped them */
+  function withBreaks(plan) {
+    const max = maxBreak(plan);
+    const keys = plan.items.map((i) => i.key);
+    const breaks = todaysBreaks().map((b) => Object.assign({}, b, { kind: 'break', minutes: Math.min(b.minutes, max) }));
+    const after = (k) => breaks.filter((b) => b.afterKey === k);
+    // breaks whose task left the plan go to the end
+    const lost = breaks.filter((b) => b.afterKey && !keys.includes(b.afterKey));
+    const out = after('');
+    plan.items.forEach((item) => {
+      out.push(item);
+      after(item.key).forEach((b) => out.push(b));
+    });
+    return out.concat(lost);
+  }
+
+  /* ---------- Every-day classes (Period 0 and friends) ---------- */
+  function atClock(day, hhmm) {
+    const [h, m] = hhmm.split(':').map(Number);
+    const d = new Date(day);
+    d.setHours(h, m, 0, 0);
+    return d;
+  }
+  function dailyCourses() {
+    return App.data.courses.filter((c) => c.day === 'A/B' && c.start && c.end);
+  }
+  /* Classes that fall inside tonight's plan window are fixed blocks in the timeline.
+     The rest (like a before-school class) show as "next school day" rows. */
+  function dailyBlocks(planStart) {
+    const today = new Date();
+    const schoolToday = !!App.db.dayType(today).type;
+    const inPlan = [];
+    const upcoming = [];
+    dailyCourses().forEach((c) => {
+      const end = atClock(today, c.end);
+      if (schoolToday && end > planStart) {
+        inPlan.push({ course: c, start: atClock(today, c.start), end });
+        return;
+      }
+      for (let i = 1; i < 21; i++) {
+        const d = U.addDays(today, i);
+        if (App.db.dayType(d).type) {
+          upcoming.push({ course: c, start: atClock(d, c.start), end: atClock(d, c.end) });
+          break;
+        }
+      }
+    });
+    return { inPlan: inPlan.sort((a, b) => a.start - b.start), upcoming: upcoming.sort((a, b) => a.start - b.start) };
+  }
+
+  function fixedHTML(block, when) {
+    const c = block.course;
+    const mins = Math.round((block.end - block.start) / 60000);
+    return (
+      '<li class="plan-item plan-fixed" style="--c:' + App.db.courseColor(c.id) + '">' +
+      '<span class="plan-time">' + (when ? '<small>' + esc(when) + '</small>' : '') + U.fmtTime(block.start) + '</span>' +
+      '<span class="plan-fixed-icon">' + icon('calendar', 18) + '</span>' +
+      '<div class="plan-body"><a class="plan-title" href="#/course/' + c.id + '">' + esc(c.name) + '</a>' +
+      '<div class="plan-reasons"><span class="plan-course"><span class="dot"></span>Period ' + c.slot + ' A/B day</span><span class="reason">Every school day</span>' + (c.room && c.room !== '—' ? '<span class="reason">Room ' + esc(c.room) + '</span>' : '') + '</div></div>' +
+      '<span class="plan-minutes">' + U.fmtMinutes(mins) + '</span>' +
+      '</li>'
+    );
+  }
+
+  function breakHTML(b, at, max) {
+    return (
+      '<li class="plan-item plan-break" draggable="true" data-break-id="' + esc(b.id) + '" data-after="' + esc(b.afterKey) + '">' +
+      '<span class="plan-time">' + at + '</span>' +
+      '<span class="plan-grip" title="Drag to move">' + icon('grip', 18) + '</span>' +
+      '<div class="plan-body"><span class="plan-title">Break</span>' +
+      '<label class="break-length"><span class="sr-only">Break length</span><input type="range" min="5" max="' + max + '" step="5" value="' + b.minutes + '" data-break-range="' + esc(b.id) + '"></label>' +
+      '<div class="muted small">Up to ' + U.fmtMinutes(max) + ', the length of your top task</div></div>' +
+      '<span class="plan-break-side"><span class="plan-minutes" data-break-label="' + esc(b.id) + '">' + U.fmtMinutes(b.minutes) + '</span>' +
+      '<button class="btn-icon btn-small" data-break-remove="' + esc(b.id) + '" aria-label="Remove break">' + icon('x', 16) + '</button></span>' +
+      '</li>'
+    );
+  }
+
   function planHTML(plan) {
     let t = startTime();
     if (!plan.items.length) return '<div class="card empty-small">Nothing to plan. You’re all caught up!</div>';
+    const max = maxBreak(plan);
+    const daily = dailyBlocks(t);
+    const fixed = daily.inPlan.slice();
+    let html = '';
+    // Place any class that starts before this entry would finish
+    const placeFixed = (minutes) => {
+      while (fixed.length && fixed[0].start < new Date(t.getTime() + minutes * 60000)) {
+        const f = fixed.shift();
+        html += fixedHTML(f);
+        if (f.end > t) t = new Date(f.end);
+      }
+    };
+    withBreaks(plan).forEach((item) => {
+      placeFixed(item.minutes);
+      const at = U.fmtTime(t);
+      t = new Date(t.getTime() + item.minutes * 60000);
+      if (item.kind === 'break') {
+        html += breakHTML(item, at, max);
+        return;
+      }
+      const color = item.course ? App.db.courseColor(item.course) : 'var(--text-faint)';
+      html +=
+        '<li class="plan-item' + (item.done ? ' is-done' : '') + '" data-item-key="' + esc(item.key) + '" style="--c:' + color + '">' +
+        '<span class="plan-time">' + at + '</span>' +
+        '<label class="plan-check"><input type="checkbox" data-plan-key="' + esc(item.key) + '"' + (item.done ? ' checked' : '') + '><span class="sr-only">Done</span></label>' +
+        '<div class="plan-body"><a class="plan-title" href="' + item.href + '">' + esc(item.title) + '</a>' +
+        (item.step ? '<div class="plan-step"><strong>' + esc(item.stepLabel) + ':</strong> ' + esc(item.step) + '</div>' : '') +
+        '<div class="plan-reasons"><span class="plan-course"><span class="dot"></span>' + esc(item.courseShort) + '</span>' + item.reasons.map((r) => '<span class="reason">' + esc(r) + '</span>').join('') + '</div></div>' +
+        '<span class="plan-minutes">' + U.fmtMinutes(item.minutes) + '</span>' +
+        '</li>';
+    });
+    placeFixed(Infinity);
+    const upcoming = daily.upcoming.map((b) => fixedHTML(b, U.fmtDay(b.start))).join('');
     return (
-      '<ol class="plan-list">' +
-      plan.items
-        .map((item) => {
-          const at = U.fmtTime(t);
-          t = new Date(t.getTime() + item.minutes * 60000);
-          const color = item.course ? App.db.courseColor(item.course) : 'var(--text-faint)';
-          return (
-            '<li class="plan-item' + (item.done ? ' is-done' : '') + '" style="--c:' + color + '">' +
-            '<span class="plan-time">' + at + '</span>' +
-            '<label class="plan-check"><input type="checkbox" data-plan-key="' + esc(item.key) + '"' + (item.done ? ' checked' : '') + '><span class="sr-only">Done</span></label>' +
-            '<div class="plan-body"><a class="plan-title" href="' + item.href + '">' + esc(item.title) + '</a>' +
-            (item.step ? '<div class="plan-step"><strong>' + esc(item.stepLabel) + ':</strong> ' + esc(item.step) + '</div>' : '') +
-            '<div class="plan-reasons"><span class="plan-course"><span class="dot"></span>' + esc(item.courseShort) + '</span>' + item.reasons.map((r) => '<span class="reason">' + esc(r) + '</span>').join('') + '</div></div>' +
-            '<span class="plan-minutes">' + U.fmtMinutes(item.minutes) + '</span>' +
-            '</li>'
-          );
-        })
-        .join('') +
-      '</ol>'
+      '<ol class="plan-list" data-plan-list>' + html + '</ol>' +
+      (upcoming ? '<h2 class="section-title">Every-day classes</h2><ol class="plan-list">' + upcoming + '</ol>' : '')
+    );
+  }
+
+  function breakSourceHTML(plan) {
+    if (!plan.items.length) return '';
+    return (
+      '<div class="break-source">' +
+      '<button class="break-chip" draggable="true" data-break-new title="Drag into your plan, or click to add one after your first task">' + icon('grip', 16) + 'Break · 10 min</button>' +
+      '<span class="muted small">Breaks matter. Drag one into your plan, or click it to add one after your first task.</span>' +
+      '</div>'
+    );
+  }
+
+  /* Drag and drop for break blocks */
+  function wireBreaks(el, plan) {
+    const list = el.querySelector('[data-plan-list]');
+    if (!list) return;
+    const keys = plan.items.map((i) => i.key);
+    let dragging = null; // 'new' or a break id
+
+    const clearMarks = () => list.querySelectorAll('.drop-before, .drop-after').forEach((n) => n.classList.remove('drop-before', 'drop-after'));
+    const target = (e) => {
+      const li = e.target.closest('.plan-item:not(.plan-fixed)');
+      if (!li || !list.contains(li)) return null;
+      const r = li.getBoundingClientRect();
+      return { li, before: e.clientY < r.top + r.height / 2 };
+    };
+    /* Which task the break should follow ('' = before everything) */
+    const afterKeyFor = ({ li, before }) => {
+      if (li.dataset.breakId) return li.dataset.after || '';
+      const i = keys.indexOf(li.dataset.itemKey);
+      if (!before) return li.dataset.itemKey;
+      return i > 0 ? keys[i - 1] : '';
+    };
+
+    const startDrag = (e, what) => {
+      dragging = what;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', 'break');
+      list.classList.add('is-dragging');
+    };
+    const endDrag = () => {
+      dragging = null;
+      clearMarks();
+      list.classList.remove('is-dragging');
+    };
+
+    const chip = el.querySelector('[data-break-new]');
+    if (chip) {
+      chip.addEventListener('dragstart', (e) => startDrag(e, 'new'));
+      chip.addEventListener('dragend', endDrag);
+      chip.addEventListener('click', () => {
+        addBreak(keys[0] || '');
+        App.router.refresh();
+      });
+    }
+    list.querySelectorAll('[data-break-id]').forEach((li) => {
+      li.addEventListener('dragstart', (e) => {
+        if (e.target.closest('input')) return e.preventDefault(); // dragging the slider, not the block
+        startDrag(e, li.dataset.breakId);
+      });
+      li.addEventListener('dragend', endDrag);
+    });
+    list.addEventListener('dragover', (e) => {
+      if (!dragging) return;
+      const t = target(e);
+      if (!t) return;
+      e.preventDefault();
+      clearMarks();
+      t.li.classList.add(t.before ? 'drop-before' : 'drop-after');
+    });
+    list.addEventListener('dragleave', (e) => {
+      if (!list.contains(e.relatedTarget)) clearMarks();
+    });
+    list.addEventListener('drop', (e) => {
+      if (!dragging) return;
+      e.preventDefault();
+      const t = target(e);
+      const what = dragging;
+      endDrag();
+      if (!t) return;
+      const afterKey = afterKeyFor(t);
+      if (what === 'new') addBreak(afterKey);
+      else moveBreak(what, afterKey);
+      App.router.refresh();
+    });
+
+    // Length slider and remove button on each break
+    list.querySelectorAll('[data-break-range]').forEach((range) => {
+      const id = range.dataset.breakRange;
+      range.addEventListener('input', () => {
+        list.querySelector('[data-break-label="' + id + '"]').textContent = U.fmtMinutes(Number(range.value));
+      });
+      range.addEventListener('change', () => {
+        saveBreaks(todaysBreaks().map((b) => (b.id === id ? Object.assign(b, { minutes: Number(range.value) }) : b)));
+        App.router.refresh();
+      });
+    });
+    list.querySelectorAll('[data-break-remove]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        saveBreaks(todaysBreaks().filter((b) => b.id !== btn.dataset.breakRemove));
+        App.router.refresh();
+      })
     );
   }
 
@@ -188,6 +418,9 @@
     const p = prefs();
     const plan = buildPlan(p.minutes, p.includeTodos);
     const doneCount = plan.items.filter((i) => i.done).length;
+    const breakMinutes = withBreaks(plan)
+      .filter((i) => i.kind === 'break')
+      .reduce((sum, b) => sum + b.minutes, 0);
     el.innerHTML =
       '<div class="page-header"><div><h1>Tonight’s plan</h1><p class="muted">Tell it how much time you have. It picks what matters most and explains why.</p></div>' +
       '<span class="sim-note">' + icon('sparkle', 14) + (App.plannerAI && App.plannerAI.enabled ? 'AI planner' : 'Smart rules · real AI coming soon') + '</span></div>' +
@@ -201,8 +434,10 @@
       '</section>' +
 
       '<div class="plan-summary"><strong>' + U.plural(plan.items.length, 'task') + '</strong> · ' + U.fmtMinutes(plan.used) + ' of ' + U.fmtMinutes(p.minutes) +
+      (breakMinutes ? ' · plus ' + U.fmtMinutes(breakMinutes) + ' of breaks' : '') +
       (doneCount ? ' · <span class="text-success">' + doneCount + ' done</span>' : '') +
       '<div class="plan-meter"><span style="width:' + Math.min(100, Math.round((plan.used / p.minutes) * 100)) + '%"></span></div></div>' +
+      breakSourceHTML(plan) +
       planHTML(plan) +
 
       (plan.later.length
@@ -218,6 +453,8 @@
       '<li>In-class tests in the next week get a study session.</li>' +
       '<li>Locked and already-submitted work is never included.</li>' +
       '<li>It fills your time in that order, and the rest goes under “Doesn’t fit tonight.”</li>' +
+      '<li>Breaks you drag in move the times later but never push a task out of your plan.</li>' +
+      '<li>Every-day classes, like Period 0, show as fixed blocks you plan around.</li>' +
       '</ol><p class="muted small">These are fixed rules, not AI yet. A real AI planner can plug in later without changing this page.</p></details>';
 
     const save = (patch) => {
@@ -232,6 +469,7 @@
     range.addEventListener('change', () => save({ minutes: Number(range.value) }));
     el.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => save({ minutes: Number(b.dataset.quick) })));
     el.querySelector('[data-include-todos]').addEventListener('change', (e) => save({ includeTodos: e.target.checked }));
+    wireBreaks(el, plan);
     el.querySelectorAll('[data-plan-key]').forEach((box) =>
       box.addEventListener('change', () => {
         const item = plan.items.find((i) => i.key === box.dataset.planKey);

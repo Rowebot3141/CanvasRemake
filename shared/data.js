@@ -492,8 +492,10 @@
       return c ? c.color : '#888888';
     },
 
-    /* Period number: A day = slot 1-4, B day = slot 5-8 */
+    /* Period number: A day = slot 1-4, B day = slot 5-8.
+       Every-day classes (day 'A/B', added by the student) keep their own number, like 0. */
     period(course) {
+      if (course.day === 'A/B') return course.slot;
       return course.day === 'A' ? course.slot : course.slot + 4;
     },
 
@@ -530,7 +532,7 @@
     scheduleFor(date) {
       const { type } = App.db.dayType(date);
       if (!type) return [];
-      return bell.slots.map((s) => {
+      const regular = bell.slots.map((s) => {
         if (s.slot === 'lunch') return { start: s.start, end: s.end, label: 'Lunch', course: null };
         const course = courses.find((c) => c.day === type && c.slot === s.slot);
         return {
@@ -540,6 +542,11 @@
           course,
         };
       });
+      // Every-day classes (like Period 0 jazz band) happen on A and B days
+      const daily = courses
+        .filter((c) => c.day === 'A/B' && c.start && c.end)
+        .map((c) => ({ start: c.start, end: c.end, label: 'Period ' + c.slot, course: c, daily: true }));
+      return daily.concat(regular).sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
     },
 
     /* Weighted course grade from graded work. Missing work counts as 0.

@@ -20,7 +20,8 @@
      profile          { name, picture }  (empty name = the demo student's name)
      readNotifications [ notificationId ]
      seenFeedback     [ assignmentId ]
-     planner          { minutes, done: { [stepKey]: true } }
+     planner          { minutes, done: { [stepKey]: true }, breaks: { date, list: [ { id, afterKey, minutes } ] } }
+     dailyClasses     [ { id, name, period, start, end, teacher, room, color } ]  every-day classes the student added
      testRuns         [ { task, seconds, clicks, finishedAt, completed } ]
    ===================================================================== */
 (function () {
@@ -68,7 +69,8 @@
       profile: { name: '', picture: null },
       readNotifications: [],
       seenFeedback: [],
-      planner: { minutes: 90, includeTodos: true, done: {} },
+      planner: { minutes: 90, includeTodos: true, done: {}, breaks: { date: null, list: [] } },
+      dailyClasses: [],
       testRuns: [],
     };
   }
