@@ -479,6 +479,296 @@
   overflow-y: auto;
 }
 
+/* ---------- Attachments: preview and download ---------- */
+.attach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.attach-head h3 {
+  margin: 0;
+  font-size: inherit;
+}
+.file-chip-group {
+  display: inline-flex;
+}
+.file-chip-group .file-chip:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.file-chip-dl {
+  margin-left: -1px;
+  padding: 6px 9px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  color: var(--text-muted);
+}
+.file-chip-dl:hover {
+  color: var(--accent);
+}
+
+/* Submitted files */
+.sub-files {
+  width: 100%;
+}
+.sub-files-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.sub-file-list {
+  margin-top: var(--space-2);
+}
+.sub-file-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.sub-file-name:hover,
+.sub-file-list li.is-selected .sub-file-name {
+  background: var(--accent-soft);
+  color: var(--accent-fg);
+}
+.file-preview {
+  margin-top: var(--space-3);
+}
+
+/* Preview (inline and pop-up) */
+.preview-pdf {
+  display: block;
+  width: 100%;
+  height: 460px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+.preview-img {
+  display: block;
+  max-width: 100%;
+  max-height: 460px;
+  margin: 0 auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.preview-text,
+.preview-md {
+  max-height: 460px;
+  overflow: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 0.9rem;
+}
+.preview-text {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+.preview-md pre {
+  padding: var(--space-2);
+  background: var(--surface-3);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+.preview-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+.preview-empty p {
+  margin: 0;
+}
+.preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgba(10, 14, 22, 0.5);
+}
+.preview-dialog {
+  width: min(860px, 100%);
+  max-height: calc(100vh - 2 * var(--space-4));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.preview-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.preview-head .truncate {
+  flex: 1;
+  min-width: 0;
+}
+.preview-body {
+  overflow: auto;
+}
+.preview-body .preview-pdf {
+  height: min(70vh, 720px);
+}
+.preview-body .preview-img,
+.preview-body .preview-text,
+.preview-body .preview-md {
+  max-height: 70vh;
+}
+
+/* ---------- Practice log ---------- */
+.log-add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: stretch;
+}
+.log-add-row {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.log-minutes {
+  width: 130px;
+}
+.log-date {
+  width: 180px;
+}
+.log-add .textarea.log-text {
+  min-height: 72px;
+}
+.log-add .btn {
+  align-self: flex-start;
+}
+.log-req {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent-fg);
+}
+.field em.muted {
+  font-style: normal;
+  font-weight: 400;
+}
+.log-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.86rem;
+}
+.log-error:empty,
+.log-hint:empty {
+  display: none;
+}
+.log-hint {
+  margin: var(--space-3) 0 0;
+  color: var(--warning);
+}
+.log-totals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.log-total-num {
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+.log-meter {
+  width: 200px;
+  margin: 6px 0 2px;
+}
+.log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.log-entry {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.log-entry.is-blank {
+  border-style: dashed;
+}
+.log-entry.needs-text {
+  border-color: var(--warning);
+}
+.log-entry-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.log-entry-head strong {
+  margin-right: auto;
+}
+.log-entry-min {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.log-entry-min .input {
+  width: 84px;
+  min-height: 36px;
+}
+.log-entry .textarea.log-entry-text {
+  min-height: 56px;
+  margin-top: var(--space-2);
+}
+.log-entry-warn {
+  display: none;
+  margin: 6px 0 0;
+  color: var(--warning);
+}
+.log-entry.needs-text .log-entry-warn {
+  display: block;
+}
+.log-list.is-readonly .log-entry p {
+  margin: 6px 0 0;
+}
+.log-receipt {
+  width: 100%;
+}
+.log-widget-for {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin: 0;
+}
+.log-pick {
+  margin-bottom: var(--space-3);
+}
+.log-widget-for + .muted {
+  margin: 2px 0 var(--space-3);
+}
+
 /* ---------- Phones: Instructions / Submit tabs ---------- */
 @media (max-width: 767px) {
   .asg-side .asg-points {

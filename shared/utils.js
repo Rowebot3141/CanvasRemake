@@ -121,20 +121,37 @@
     fmtDue(date) {
       return 'Due ' + utils.fmtDay(date).replace(/^(Today|Tomorrow|Yesterday)$/, (w) => w.toLowerCase()) + ' at ' + utils.fmtTime(date);
     },
-    /* 'in 5 hours', 'in 3 days', '2 days ago' */
+    /* 'in 1 day, 8 hours', 'in 5 hours', 'in 42 minutes', '2 days ago'
+       Coming up: days and hours from 1 day up, whole hours under a day,
+       minutes under an hour. Past times stay short ('3 days ago'). */
     relative(date) {
       const ms = date - new Date();
       const abs = Math.abs(ms);
-      const mins = Math.round(abs / 60000);
-      const hours = Math.round(abs / 3600000);
-      const days = Math.round(abs / DAY);
+      const mins = Math.floor(abs / 60000);
+      if (mins < 1) return 'just now';
+      if (ms >= 0) return 'in ' + utils.fmtSpan(abs);
+      const hours = Math.floor(abs / 3600000);
+      const days = Math.floor(abs / DAY);
       let text;
-      if (mins < 1) text = 'now';
-      else if (mins < 60) text = utils.plural(mins, 'minute');
-      else if (hours < 48) text = utils.plural(hours, 'hour');
+      if (mins < 60) text = utils.plural(mins, 'minute');
+      else if (hours < 24) text = utils.plural(hours, 'hour');
       else text = utils.plural(days, 'day');
-      if (text === 'now') return 'just now';
-      return ms >= 0 ? 'in ' + text : text + ' ago';
+      return text + ' ago';
+    },
+    /* 'Due in 1 day, 8 hours' (or 'Was due 2 days ago') */
+    fmtDueIn(date) {
+      const ms = date - new Date();
+      return ms > 0 ? 'Due in ' + utils.fmtSpan(ms) : 'Was due ' + utils.relative(date);
+    },
+    /* A length of time in ms -> '1 day, 8 hours' / '5 hours' / '42 minutes' */
+    fmtSpan(ms) {
+      const mins = Math.floor(ms / 60000);
+      if (mins < 60) return utils.plural(Math.max(mins, 1), 'minute');
+      const hours = Math.floor(ms / 3600000);
+      if (hours < 24) return utils.plural(hours, 'hour');
+      const days = Math.floor(hours / 24);
+      const rest = hours % 24;
+      return utils.plural(days, 'day') + (rest ? ', ' + utils.plural(rest, 'hour') : '');
     },
     /* minutes -> '1 h 30 min' */
     fmtMinutes(min) {
@@ -177,6 +194,8 @@
       if (now > App.db.dueDate(a)) return 'missing';
       const draft = App.store.get('drafts')[a.id];
       if (draft && ((draft.text && draft.text.trim()) || (draft.files && draft.files.length) || draft.url)) return 'draft';
+      const log = (App.store.get('practiceLogs') || {})[a.id];
+      if (log && log.some((e) => e.minutes > 0)) return 'draft';
       return 'open';
     },
     /* Still needs work and can be worked on right now. */

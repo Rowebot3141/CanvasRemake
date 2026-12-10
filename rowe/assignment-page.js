@@ -18,11 +18,11 @@
   const U = App.utils;
   const { esc, icon } = U;
 
-  const TYPE_LABEL = { text: 'Text entry', file: 'File upload', url: 'Website link' };
-  const TYPE_ICON = { text: 'text', file: 'upload', url: 'link' };
+  const TYPE_LABEL = { text: 'Text entry', file: 'File upload', url: 'Website link', log: 'Practice log' };
+  const TYPE_ICON = { text: 'text', file: 'upload', url: 'link', log: 'timer' };
 
   // Remembered while the site is open
-  const ui = { resubmitting: {}, tab: {}, pane: 'left' };
+  const ui = { resubmitting: {}, tab: {}, pane: 'left', preview: {} };
 
   /* ---------- Saved data helpers ---------- */
   function draftOf(id) {
@@ -89,7 +89,17 @@
     return (
       '<div class="prose">' + a.description + '</div>' +
       (a.attachments && a.attachments.length
-        ? '<h3 class="pane-heading">Attachments</h3><div class="attachments">' + a.attachments.map((f) => '<button class="file-chip" data-attachment="' + esc(f) + '">' + icon('file', 16) + esc(f) + '</button>').join('') + '</div>'
+        ? '<div class="pane-heading attach-head"><h3>Attachments</h3>' +
+          (a.attachments.length > 1 ? '<button class="btn btn-small" data-download-all>' + icon('download', 16) + 'Download all (.zip)</button>' : '') + '</div>' +
+          '<div class="attachments">' +
+          a.attachments
+            .map(
+              (f) =>
+                '<span class="file-chip-group"><button class="file-chip" data-attachment="' + esc(f) + '" title="Preview ' + esc(f) + '">' + icon('file', 16) + esc(f) + '</button>' +
+                '<button class="file-chip file-chip-dl" data-attachment-dl="' + esc(f) + '" aria-label="Download ' + esc(f) + '" title="Download">' + icon('download', 16) + '</button></span>'
+            )
+            .join('') +
+          '</div>'
         : '') +
       rubricHTML(a) +
       helpHTML(a, course)
@@ -101,7 +111,8 @@
     const when = new Date(sub.submittedAt);
     let content = '';
     if (sub.type === 'text' && sub.text) content = '<div class="receipt-text">' + esc(sub.text.slice(0, 400)) + (sub.text.length > 400 ? '…' : '') + '</div>';
-    if (sub.type === 'file' && sub.files) content = '<ul class="file-list">' + sub.files.map((f) => '<li>' + icon('file', 16) + '<span class="truncate">' + esc(f.name) + '</span><span class="muted small">' + fmtSize(f.size) + '</span></li>').join('') + '</ul>';
+    if (sub.type === 'file' && sub.files) content = submittedFilesHTML(a, sub);
+    if (sub.type === 'log' && App.practiceLog) content = App.practiceLog.receiptHTML(a, sub);
     if (sub.type === 'url' && sub.url) content = '<p>' + icon('link', 16) + ' <a href="' + esc(sub.url) + '" target="_blank" rel="noopener">' + esc(sub.url) + '</a></p>';
     const graded = U.statusOf(a) === 'graded';
     return (
@@ -110,6 +121,29 @@
       content +
       (fromTeacherSide ? '' : '<p class="sim-note">' + icon('alert', 14) + 'Simulated: saved on this device only, nothing was sent.</p>') +
       '<button class="btn" data-resubmit>' + (graded ? 'Submit a new attempt' : 'Resubmit') + '</button>' +
+      '</div>'
+    );
+  }
+
+  /* Submitted files: preview the chosen one, download one or all */
+  function submittedFilesHTML(a, sub) {
+    const files = sub.files;
+    const sel = Math.min(ui.preview[a.id] || 0, files.length - 1);
+    return (
+      '<div class="sub-files">' +
+      '<div class="sub-files-head"><span class="label">' + U.plural(files.length, 'file') + '</span>' +
+      (files.length > 1 ? '<button class="btn btn-small" data-sub-download-all>' + icon('download', 16) + 'Download all (.zip)</button>' : '') + '</div>' +
+      '<ul class="file-list sub-file-list">' +
+      files
+        .map(
+          (f, i) =>
+            '<li class="' + (i === sel ? 'is-selected' : '') + '"><button class="sub-file-name" data-sub-preview="' + i + '" aria-pressed="' + (i === sel) + '">' + icon(App.files && App.files.kind(f.name, f.type) ? 'eye' : 'file', 16) + '<span class="truncate">' + esc(f.name) + '</span></button>' +
+            '<span class="muted small">' + fmtSize(f.size) + '</span>' +
+            '<button class="btn-icon btn-small" data-sub-download="' + i + '" aria-label="Download ' + esc(f.name) + '" title="Download">' + icon('download', 16) + '</button></li>'
+        )
+        .join('') +
+      '</ul>' +
+      '<div class="file-preview" data-sub-preview-box aria-live="polite"></div>' +
       '</div>'
     );
   }
@@ -142,11 +176,13 @@
           '<input type="file" multiple data-file-input class="sr-only"></label>' +
           '<ul class="file-list" data-file-list>' + fileListHTML(d.files) + '</ul>'
         : '') +
+      (tab === 'log' && App.practiceLog ? '<div class="practice-log" data-log>' + App.practiceLog.editorHTML(a) + '</div>' : '') +
       (tab === 'url'
         ? '<label class="field"><span>Link to your work</span><input class="input" type="url" placeholder="https://" data-url value="' + esc(d.url) + '"></label><p class="muted small" data-url-hint></p>'
         : '') +
       '</div>' +
-      '<div class="submit-bar"><span class="sim-note">' + icon('alert', 14) + 'Simulated submission</span><button class="btn btn-primary" data-submit>Submit assignment</button></div>'
+      (tab === 'log' ? '<p class="log-hint small" data-log-hint></p>' : '') +
+      '<div class="submit-bar"><span class="sim-note">' + icon('alert', 14) + 'Simulated submission</span><button class="btn btn-primary" data-submit>' + (tab === 'log' ? 'Turn in log' : 'Submit assignment') + '</button></div>'
     );
   }
 
@@ -205,7 +241,7 @@
       '<nav class="crumbs" aria-label="Breadcrumb"><a href="#/course/' + course.id + '"><span class="dot" style="--c:' + App.db.courseColor(course.id) + '"></span>' + esc(course.name) + '</a><span>/</span><a href="#/course/' + course.id + '/modules">' + esc(a.module) + '</a></nav>' +
       '<header class="asg-header"><h1>' + esc(a.title) + '</h1>' +
       '<div class="asg-facts">' +
-      '<span>' + icon('clock', 16) + esc(U.fmtDue(due)) + (st === 'open' || st === 'draft' ? ' <span class="muted">(' + esc(U.relative(due)) + ')</span>' : '') + '</span>' +
+      '<span>' + icon('clock', 16) + esc(U.fmtDue(due)) + (st === 'open' || st === 'draft' ? ' <span class="muted">(' + esc(U.fmtDueIn(due)) + ')</span>' : '') + '</span>' +
       '<span>' + icon('star', 16) + a.points + ' points · ' + esc(a.category) + '</span>' +
       (a.submit.length ? '<span>' + icon('upload', 16) + a.submit.map((t) => TYPE_LABEL[t]).join(', ') + '</span>' : '') +
       (a.minutes ? '<span>' + icon('timer', 16) + 'About ' + U.fmtMinutes(a.minutes) + '</span>' : '') +
@@ -225,9 +261,25 @@
   }
 
   function wireLeft(el, a, course) {
+    const loadAttachment = (name) => App.files.attachment(name, a).then((blob) => ({ blob, name, type: blob.type }));
     el.querySelectorAll('[data-attachment]').forEach((b) =>
-      b.addEventListener('click', () => App.toast('File previews aren’t part of the prototype yet.', { title: b.dataset.attachment }))
+      b.addEventListener('click', () => App.files.openPreview({ name: b.dataset.attachment, load: () => loadAttachment(b.dataset.attachment) }))
     );
+    el.querySelectorAll('[data-attachment-dl]').forEach((b) =>
+      b.addEventListener('click', () => loadAttachment(b.dataset.attachmentDl).then((f) => App.files.download(f.blob, f.name)))
+    );
+    const all = el.querySelector('[data-download-all]');
+    if (all)
+      all.addEventListener('click', () => {
+        all.disabled = true;
+        Promise.all(a.attachments.map(loadAttachment))
+          .then((files) => App.files.zip(files))
+          .then((zip) => {
+            App.files.download(zip, zipName(a, 'files'));
+            App.toast(U.plural(a.attachments.length, 'file') + ' in one .zip', { title: 'Downloading', type: 'success' });
+          })
+          .finally(() => (all.disabled = false));
+      });
     const send = el.querySelector('[data-ask-send]');
     if (send)
       send.addEventListener('click', () => {
@@ -264,6 +316,8 @@
         redrawRight();
       });
 
+    wireSubmittedFiles(right, a);
+
     right.querySelectorAll('[data-submit-tab]').forEach((b) =>
       b.addEventListener('click', () => {
         ui.tab[a.id] = b.dataset.submitTab;
@@ -280,10 +334,13 @@
       if (tab === 'text') return wordCount(d.text) > 0;
       if (tab === 'file') return d.files.length > 0 && d.files.every((f) => f.progress >= 100);
       if (tab === 'url') return isUrl(d.url);
+      if (tab === 'log') return !!App.practiceLog && App.practiceLog.ready(a);
       return false;
     }
+    const logHint = right.querySelector('[data-log-hint]');
     const updateButton = () => {
       submitBtn.disabled = !ready();
+      if (logHint) logHint.textContent = App.practiceLog.problem(a);
     };
     updateButton();
 
@@ -304,8 +361,21 @@
       const input = right.querySelector('[data-file-input]');
       const list = right.querySelector('[data-file-list]');
       const addFiles = (fileList) => {
-        const added = Array.from(fileList).map((f) => ({ name: f.name, size: f.size, progress: 0 }));
+        const picked = Array.from(fileList);
+        const added = picked.map((f) => ({ name: f.name, size: f.size, type: f.type || '', progress: 0 }));
         if (!added.length) return;
+        // Keep the real file in this browser so it can be previewed after submitting
+        if (App.files)
+          picked.forEach((file, i) =>
+            App.files.save(file).then((fileId) => {
+              const files = draftOf(a.id).files.slice();
+              const idx = files.findIndex((f) => !f.fileId && f.name === added[i].name && f.size === added[i].size);
+              if (idx >= 0) {
+                files[idx] = Object.assign({}, files[idx], { fileId });
+                saveDraft(a.id, { files });
+              }
+            })
+          );
         const d = draftOf(a.id);
         const files = d.files.concat(added);
         saveDraft(a.id, { files });
@@ -366,6 +436,10 @@
       if (draftOf(a.id).files.some((f) => f.progress < 100)) simulateUpload();
     }
 
+    // Practice log
+    const logEl = right.querySelector('[data-log]');
+    if (logEl) App.practiceLog.wireEditor(logEl, a, updateButton);
+
     // Link
     const url = right.querySelector('[data-url]');
     if (url) {
@@ -387,7 +461,8 @@
       const sub = {
         type: tab,
         text: tab === 'text' ? d.text : '',
-        files: tab === 'file' ? d.files.map((f) => ({ name: f.name, size: f.size })) : [],
+        files: tab === 'file' ? d.files.map((f) => ({ name: f.name, size: f.size, type: f.type || '', fileId: f.fileId || null })) : [],
+        entries: tab === 'log' && App.practiceLog ? App.practiceLog.entries(a.id).filter((e) => Number(e.minutes) > 0) : undefined,
         url: tab === 'url' ? d.url : '',
         submittedAt: new Date().toISOString(),
         late: new Date() > App.db.dueDate(a),
@@ -404,6 +479,48 @@
       App.toast(a.title, { title: sub.late ? 'Submitted late' : 'Submitted', type: 'success' });
       App.router.refresh();
     });
+  }
+
+  function zipName(a, what) {
+    return (App.db.course(a.course).short + ' ' + a.title + ' ' + what).replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '-') + '.zip';
+  }
+
+  function wireSubmittedFiles(right, a) {
+    const box = right.querySelector('[data-sub-preview-box]');
+    if (!box) return;
+    const sub = mySubmission(a.id);
+    if (!sub || !sub.files) return;
+    const load = (f) => App.files.get(f.fileId).then((rec) => (rec ? { blob: rec.blob, name: f.name, type: f.type || rec.type } : null));
+    const show = (i) => {
+      ui.preview[a.id] = i;
+      right.querySelectorAll('[data-sub-preview]').forEach((b) => {
+        const on = Number(b.dataset.subPreview) === i;
+        b.setAttribute('aria-pressed', String(on));
+        b.closest('li').classList.toggle('is-selected', on);
+      });
+      const f = sub.files[i];
+      box.innerHTML = '<p class="muted small">Loading preview…</p>';
+      load(f).then((file) => {
+        if (document.body.contains(box)) App.files.previewInto(box, file || { name: f.name });
+      });
+    };
+    right.querySelectorAll('[data-sub-preview]').forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.subPreview))));
+    right.querySelectorAll('[data-sub-download]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const f = sub.files[Number(b.dataset.subDownload)];
+        load(f).then((file) => (file ? App.files.download(file.blob, file.name) : App.toast('This file wasn’t saved in this browser.', { title: f.name, type: 'warning' })));
+      })
+    );
+    const all = right.querySelector('[data-sub-download-all]');
+    if (all)
+      all.addEventListener('click', () => {
+        Promise.all(sub.files.map(load)).then((files) => {
+          const have = files.filter(Boolean);
+          if (!have.length) return App.toast('These files weren’t saved in this browser.', { type: 'warning' });
+          App.files.zip(have).then((zip) => App.files.download(zip, zipName(a, 'my-work')));
+        });
+      });
+    show(Math.min(ui.preview[a.id] || 0, sub.files.length - 1));
   }
 
   function isUrl(value) {

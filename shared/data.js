@@ -3,7 +3,8 @@
 
    ALL DUMMY DATA for the prototype. Everything here is fictional.
 
-   Dates are written as  [days from today, 'HH:MM']  so the demo always
+   Dates are written as  [days from today, 'HH:MM']  (or a fixed date,
+   ['2026-12-20', '23:59'])  so the demo always
    has work due today, tomorrow and this week, whatever day you open it.
      due:    [1, '23:59']   -> tomorrow at 11:59 PM
      due:    [-2, '23:59']  -> two days ago (missing if never submitted)
@@ -109,14 +110,14 @@
       ],
     },
     {
-      id: 'span', name: 'Spanish 2', short: 'Spanish', teacher: 'Sra. Morales', room: '115',
+      id: 'band', name: 'Band 3 Wind Ensemble', short: 'Band', teacher: 'Mr. Christensen', room: 'Band Room',
       day: 'B', slot: 2, color: '#f59f00',
-      categories: [{ name: 'Assessments', weight: 40 }, { name: 'Practice', weight: 35 }, { name: 'Speaking', weight: 25 }],
-      modules: ['Unidad 4: La comida', 'Unidad 5: Los viajes'],
-      syllabus: '<p>Spanish 2 builds conversation, reading and writing skills, with a focus on everyday situations.</p><h3>Grading</h3><p>Assessments 40%, practice 35%, speaking 25%.</p>',
+      categories: [{ name: 'Practice', weight: 40 }, { name: 'Performances', weight: 40 }, { name: 'Playing Tests', weight: 20 }],
+      modules: ['Winter Concert', 'Practice Logs'],
+      syllabus: '<p>Band 3 Wind Ensemble is the top concert band. We rehearse concert literature, build ensemble skills and perform at every concert.</p><h3>Practice logs</h3><p>Log your home practice in Capstone as you go: how many minutes and what you worked on. Each weekly log needs a short description for every entry.</p><h3>Grading</h3><p>Practice 40%, performances 40%, playing tests 20%.</p>',
       resources: [
-        { title: 'SpanishDict', url: 'https://www.spanishdict.com/' },
-        { title: 'Conjuguemos', url: 'https://conjuguemos.com/' },
+        { title: 'Online metronome and tuner', url: 'https://www.metronomeonline.com/' },
+        { title: 'Utah Music Educators Association', url: 'https://umea.us/' },
       ],
     },
     {
@@ -360,35 +361,39 @@
       description: '<p>Cornell notes on Chapter 19. Upload a photo or type them.</p>',
     },
 
-    /* ---- Spanish 2 ---- */
+    /* ---- Band 3 Wind Ensemble ----
+       'log' submissions are practice logs (rowe/practice-log.js).
+       log.requireDescription: the teacher wants a description on every entry. */
     {
-      id: 'span-1', course: 'span', module: 'Unidad 4: La comida', title: 'Vocabulario 4A Practice',
-      type: 'assignment', category: 'Practice', points: 10, due: [-5, '23:59'], submit: ['url'], minutes: 20,
-      description: '<p>Complete the 4A vocabulary practice set.</p>',
-      given: { state: 'excused' },
+      id: 'band-1', course: 'band', module: 'Winter Concert', title: 'Playing Test: Concert Scales',
+      type: 'assignment', category: 'Playing Tests', points: 20, due: [-6, '23:59'], submit: ['file'], minutes: 20,
+      description: '<p>Record your concert B♭, E♭ and F scales, two octaves where your range allows. Upload the recording.</p>',
+      given: { state: 'graded', score: 18, submittedAt: [-7, '19:05'], gradedAt: [-5, '13:40'], feedback: 'Nice tone. Keep the tempo steady on the way down.' },
     },
     {
-      id: 'span-2', course: 'span', module: 'Unidad 4: La comida', title: 'Recording: Ordering at a Restaurant',
-      type: 'assignment', category: 'Speaking', points: 20, due: [2, '23:59'], submit: ['file', 'url'], minutes: 25,
-      description: '<p>Record a 1–2 minute conversation ordering a meal in Spanish. Upload the audio file or share a link.</p>',
+      id: 'band-2', course: 'band', module: 'Winter Concert', title: 'Winter Concert',
+      type: 'assignment', category: 'Performances', points: 50, due: [-2, '19:00'], submit: [], minutes: 120,
+      description: '<p>Winter concert in the auditorium. Call time is 6:15 PM in concert black.</p>',
+      given: { state: 'graded', score: 50, gradedAt: [-1, '09:00'], feedback: 'Fantastic concert. Great balance in the chorale.' },
     },
     {
-      id: 'span-3', course: 'span', module: 'Unidad 4: La comida', title: 'Workbook pp. 112–114',
-      type: 'assignment', category: 'Practice', points: 15, due: [-5, '23:59'], submit: ['file'], minutes: 30,
-      description: '<p>Complete the workbook pages and upload photos.</p>',
-      given: { state: 'graded', score: 13, submittedAt: [-5, '17:20'], gradedAt: [-3, '09:00'], feedback: 'Muy bien. Review the stem-changing verbs on page 113.' },
+      id: 'band-3', course: 'band', module: 'Practice Logs', title: 'Practice log',
+      type: 'assignment', category: 'Practice', points: 20, due: ['2026-12-20', '23:59'], submit: ['log'], minutes: 10,
+      log: { requireDescription: true, goalMinutes: 120 },
+      description: '<p>Log your home practice through December 20. Add an entry each time you practice: how many minutes, and what you worked on (scales, concert music, etudes, long tones).</p><p>Aim for at least 120 minutes a week. Turn the log in when you are done.</p>',
     },
     {
-      id: 'span-4', course: 'span', module: 'Unidad 4: La comida', title: 'Unidad 4 Exam',
-      type: 'quiz', category: 'Assessments', points: 100, due: [8, '10:47'], submit: [], minutes: 60,
-      description: '<p>In-class exam: listening, reading and writing sections.</p>',
+      id: 'band-4', course: 'band', module: 'Winter Concert', title: 'Concert Reflection',
+      type: 'assignment', category: 'Performances', points: 10, due: [3, '23:59'], submit: ['text', 'file'], minutes: 20,
+      description: '<p>Write a short reflection on the winter concert: one thing the band did well and one thing to improve next semester. You can also upload your notes as a PDF, image or Markdown file.</p>',
     },
 
     /* ---- Fitness for Life ---- */
     {
       id: 'fit-1', course: 'fit', module: 'Personal Fitness Plan', title: 'Weekly Activity Log #12',
-      type: 'assignment', category: 'Assignments', points: 10, due: [0, '23:59'], submit: ['file', 'text'], minutes: 10,
-      description: '<p>Log at least 150 minutes of activity for the week. Type it or upload a screenshot from your tracker.</p>',
+      type: 'assignment', category: 'Assignments', points: 10, due: [0, '23:59'], submit: ['log'], minutes: 10,
+      log: { requireDescription: false, goalMinutes: 150 },
+      description: '<p>Log at least 150 minutes of activity for the week. A note about what you did is optional.</p>',
     },
     {
       id: 'fit-2', course: 'fit', module: 'Personal Fitness Plan', title: 'Weekly Activity Log #11',
@@ -441,7 +446,7 @@
     { id: 'an-3', course: 'ai', title: 'Final project rubric and demo order', body: 'Demo order is posted in class. Every team should test with at least five classmates before presenting.', posted: [-1, '09:00'] },
     { id: 'an-4', course: 'chem', title: 'Bring goggles tomorrow', body: 'We start the gas laws lab next class. Goggles and closed-toe shoes are required.', posted: [0, '07:30'] },
     { id: 'an-5', course: 'apush', title: 'Test review session', body: 'Review session for the Period 6 test is in room 231 after school on Wednesday.', posted: [-2, '14:00'] },
-    { id: 'an-6', course: 'span', title: 'Recording tips', body: 'Record somewhere quiet and introduce yourself at the start. Phones are fine.', posted: [-3, '10:00'] },
+    { id: 'an-6', course: 'band', title: 'Practice logs are in Capstone now', body: 'Log your practice right from the app. Every entry needs minutes and a short note about what you worked on.', posted: [-3, '10:00'] },
     { id: 'an-7', course: 'media', title: 'Cameras available for checkout', body: 'Two DSLR cameras can be checked out overnight for the photo story project.', posted: [-4, '13:20'] },
     { id: 'an-8', course: 'fit', title: 'Outdoor unit next week', body: 'Dress for cold weather. We will walk the track if there is no snow.', posted: [-5, '08:00'] },
   ];
@@ -454,12 +459,17 @@
   const dayTypeCache = {};
 
   App.db = {
-    /* Turn [days, 'HH:MM'] into a real Date. */
+    /* Turn [days, 'HH:MM'] into a real Date.
+       [ '2026-12-20', '23:59' ] (a fixed date) works too. */
     when(rel) {
       if (!rel) return null;
-      const d = new Date();
-      d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() + rel[0]);
+      let d;
+      if (typeof rel[0] === 'string') d = App.utils.parseIso(rel[0]);
+      else {
+        d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + rel[0]);
+      }
       const [h, m] = (rel[1] || '00:00').split(':').map(Number);
       d.setHours(h, m, 0, 0);
       return d;
