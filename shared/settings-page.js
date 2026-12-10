@@ -62,7 +62,7 @@
         '<p class="muted">This is a prototype. Classes, teachers and assignments are made up, and submissions are simulated: nothing is sent anywhere.</p>' +
         '<div class="setting-row"><div><strong>Reset demo data</strong><p class="muted small">Clears submissions, drafts, to-dos and settings on this device and restores the starting demo.</p></div>' +
         '<button class="btn btn-danger" data-reset>Reset demo</button></div>' +
-        '<div class="setting-row"><div><strong>Version</strong><p class="muted small">Canvas Remake ' + esc(App.version) + ' · last page drew in ' + App.router.lastRenderMs + ' ms</p></div></div>';
+        '<div class="setting-row"><div><strong>Version</strong><p class="muted small">Capstone ' + esc(App.version) + ' · last page drew in ' + App.router.lastRenderMs + ' ms</p></div></div>';
       const btn = el.querySelector('[data-reset]');
       btn.addEventListener('click', () => {
         // Two clicks instead of confirm(), which some embedded previews block.
