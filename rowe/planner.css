@@ -1,0 +1,175 @@
+/* =====================================================================
+   rowe/planner.css  ·  OWNER: Rowe
+   Tonight's plan page and its dashboard widget.
+   ===================================================================== */
+
+.planner-controls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+.time-picker {
+  flex: 1;
+  min-width: 260px;
+}
+.time-value {
+  font-size: 1.6rem;
+  font-weight: 750;
+  margin: 2px 0 var(--space-2);
+}
+.time-picker input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+  margin-bottom: var(--space-3);
+}
+
+.plan-summary {
+  margin-bottom: var(--space-3);
+  color: var(--text-muted);
+}
+.plan-summary strong {
+  color: var(--text);
+}
+.plan-meter {
+  height: 6px;
+  margin-top: var(--space-2);
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.plan-meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.plan-item {
+  display: grid;
+  grid-template-columns: 76px auto 1fr auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--c);
+  border-radius: var(--radius);
+}
+.plan-time {
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding-top: 2px;
+}
+.plan-check input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.plan-body {
+  min-width: 0;
+}
+.plan-title {
+  font-weight: 650;
+  color: var(--text);
+}
+.plan-step {
+  font-size: 0.92rem;
+  margin-top: 2px;
+}
+.plan-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--space-2);
+}
+.plan-course {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+.reason {
+  font-size: 0.76rem;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+.plan-minutes {
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.plan-item.is-done .plan-title,
+.plan-item.is-done .plan-step {
+  text-decoration: line-through;
+  color: var(--text-faint);
+}
+.feed-item.is-done .feed-title {
+  text-decoration: line-through;
+  color: var(--text-faint);
+}
+.later-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.later-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+.later-list li + li {
+  border-top: 1px solid var(--border);
+}
+.later-list a {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+}
+.how-it-works {
+  margin-top: var(--space-5);
+}
+.how-it-works summary {
+  cursor: pointer;
+}
+.how-it-works ol {
+  margin: var(--space-3) 0;
+  padding-left: 1.3em;
+}
+.widget-foot {
+  margin: var(--space-2) 0 0;
+}
+
+@media (max-width: 767px) {
+  .plan-item {
+    grid-template-columns: auto 1fr auto;
+    padding: var(--space-3);
+  }
+  .plan-time {
+    grid-column: 1 / -1;
+    padding: 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .later-list li {
+    flex-wrap: wrap;
+  }
+}

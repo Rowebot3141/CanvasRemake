@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!--
+  index.html  ·  OWNER: shared (tell the group before changing)
+
+  The page frame. Every section draws itself into one of these spots:
+    #sidebar     Nathan's sidebar
+    #topbar      Nathan's top bar (others add buttons with App.addTopbarButton)
+    #view        the current page (pages register with App.router)
+    #bottom-nav  Nathan's phone navigation
+    #overlay-root  search, drawers and panels
+    #toast-root    pop-up messages (App.toast)
+
+  Add a new file?  Add its <link> or <script> below, in your section's block.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Canvas Remake</title>
+    <meta name="claude:search" content="A prototype student learning dashboard, a cleaner and faster take on a school LMS like Canvas. Students see what is due next, open and submit assignments, plan tonight's homework, check an A/B-day calendar, manage to-dos and notifications, and restyle the site with themes and dark mode. Clean, minimal app layout with a sidebar, course-colored cards and dummy demo classes." />
+    <meta name="description" content="Canvas Remake: a faster, customizable student learning dashboard (prototype)." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f6bed'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+    <!-- Applies the saved theme BEFORE the page draws, so it never flashes white (PRD THM-6).
+         Keep in step with rowe/themes.js. -->
+    <script>
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem('canvasRemake.v1') || '{}').settings || {};
+          var root = document.documentElement;
+          var theme = saved.theme || 'light';
+          if (saved.followSystem && window.matchMedia) {
+            theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          root.setAttribute('data-app-theme', theme);
+          if (saved.accent) root.style.setProperty('--accent', saved.accent);
+          if (saved.density) root.setAttribute('data-density', saved.density);
+          if (saved.largeText) root.setAttribute('data-large-text', 'true');
+          if (saved.reducedMotion) root.setAttribute('data-reduced-motion', 'true');
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Shared styles -->
+    <link rel="stylesheet" href="shared/base.css" />
+    <!-- Rowe -->
+    <link rel="stylesheet" href="rowe/themes.css" />
+    <link rel="stylesheet" href="rowe/assignments.css" />
+    <link rel="stylesheet" href="rowe/planner.css" />
+    <!-- Nathan -->
+    <link rel="stylesheet" href="nathan/layout.css" />
+    <link rel="stylesheet" href="nathan/dashboard.css" />
+    <!-- Logan -->
+    <link rel="stylesheet" href="logan/calendar.css" />
+    <link rel="stylesheet" href="logan/notifications.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#view" onclick="document.getElementById('view').focus(); return false;">Skip to content</a>
+
+    <div class="app">
+      <aside id="sidebar" class="sidebar" aria-label="Main navigation"></aside>
+      <div class="main-col">
+        <header id="topbar" class="topbar"></header>
+        <main id="view" class="view" tabindex="-1"></main>
+      </div>
+    </div>
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation"></nav>
+    <div id="overlay-root"></div>
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+    <!-- Shared core (load first, in this order) -->
+    <script src="shared/core.js"></script>
+    <script src="shared/utils.js"></script>
+    <script src="shared/data.js"></script>
+    <script src="shared/store.js"></script>
+    <script src="shared/router.js"></script>
+    <script src="shared/settings-page.js"></script>
+
+    <!-- Nathan: dashboard, navigation, search, course pages, test mode -->
+    <script src="nathan/navigation.js"></script>
+    <script src="nathan/search.js"></script>
+    <script src="nathan/dashboard.js"></script>
+    <script src="nathan/course-page.js"></script>
+    <script src="nathan/test-mode.js"></script>
+
+    <!-- Rowe: assignments, submission, themes, planner -->
+    <script src="rowe/themes.js"></script>
+    <script src="rowe/assignments-list.js"></script>
+    <script src="rowe/assignment-page.js"></script>
+    <script src="rowe/planner-ai.js"></script>
+    <script src="rowe/planner.js"></script>
+
+    <!-- Logan: calendar, to-dos, notifications -->
+    <script src="logan/todos.js"></script>
+    <script src="logan/calendar.js"></script>
+    <script src="logan/notifications.js"></script>
+
+    <!-- Start the site (always last) -->
+    <script src="shared/app.js"></script>
+  </body>
+</html>
