@@ -189,8 +189,10 @@
     panel.setAttribute('aria-label', 'Notifications');
     document.getElementById('overlay-root').appendChild(panel);
     drawPanel();
-    const first = panel.querySelector('button, a');
-    if (first) first.focus();
+    // Focus the panel itself so no button shows a focus ring on open.
+    // Tab still moves straight into the panel's buttons.
+    panel.tabIndex = -1;
+    panel.focus();
     setTimeout(() => document.addEventListener('click', outside), 0);
   }
 
