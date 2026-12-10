@@ -74,7 +74,7 @@
     }
 
     const title = typeof current.route.title === 'function' ? current.route.title(current.params) : current.route.title;
-    document.title = (title ? title + ' · ' : '') + 'Canvas Remake';
+    document.title = (title ? title + ' · ' : '') + 'Capstone';
     App.router.lastRenderMs = Math.round(performance.now() - started);
     App.emit('route', { path, params: current.params, nav: current.route.nav, title });
   }

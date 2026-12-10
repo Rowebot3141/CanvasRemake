@@ -1,4 +1,4 @@
-# Canvas Remake (prototype)
+# Capstone (prototype)
 
 A faster, better-organized and customizable student view of Canvas, built for our AI Fundamentals final project by **Rowe, Nathan and Logan**.
 

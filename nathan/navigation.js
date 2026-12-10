@@ -37,7 +37,7 @@
     const el = document.getElementById('sidebar');
     el.innerHTML =
       '<div class="sidebar-inner">' +
-      '<a class="brand" href="#/dashboard"><span class="brand-mark">' + icon('check', 18) + '</span><span><strong>Canvas Remake</strong><small>' + esc(student.school) + '</small></span></a>' +
+      '<a class="brand" href="#/dashboard"><span class="brand-mark"><img src="assets/capstone-logo.png" alt="Capstone logo" width="34" height="34" /></span><span><strong>Capstone</strong><small>' + esc(student.school) + '</small></span></a>' +
       '<button class="btn-icon sidebar-close" data-close-drawer aria-label="Close menu">' + icon('x') + '</button>' +
       '<nav class="side-nav">' +
       MAIN_LINKS.map((l) => '<a class="side-link" data-nav="' + l.id + '" href="' + l.href + '">' + icon(l.icon) + '<span>' + l.label + '</span></a>').join('') +

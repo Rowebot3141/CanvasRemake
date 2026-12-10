@@ -179,14 +179,14 @@
     const local = (d) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00';
     const clean = (s) => String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Canvas Remake//Prototype//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Canvas Remake assignments'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Capstone//Prototype//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Capstone assignments'];
     App.data.assignments.forEach((a) => {
       if (U.statusOf(a) === 'excused') return;
       const due = App.db.dueDate(a);
       const c = App.db.course(a.course);
       lines.push(
         'BEGIN:VEVENT',
-        'UID:' + a.id + '@canvas-remake.demo',
+        'UID:' + a.id + '@capstone.demo',
         'DTSTAMP:' + stamp,
         'DTSTART:' + local(new Date(due.getTime() - 30 * 60000)),
         'DTEND:' + local(due),
